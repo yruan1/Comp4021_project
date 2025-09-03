@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+    
+<head>
+    <title>Bomberman Game</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <link rel="stylesheet" href="gamestyles.css">
+</head>
+
+<body>
+    <!-- User info display - keep this but remove logout button -->
+    <div id="userInfo">
+        <span id="username"></span>
+    </div>
+
+    <div id="waitingRoom">
+        <h1>BOMBERMAN</h1>
+        
+        <!-- Add logout button here in the waiting room, at the top for visibility -->
+        <div id="userInfo">
+            <span id="username"></span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+        
+        <!-- <button id="logoutBtn" class="logout-btn">Logout</button> -->
+        <div id="gameInfo" class="expanded">
+            <h2>Game Instructions</h2>
+
+            <div class="info-section active" data-section="objective">
+                <h3>Game Objective</h3>
+                <p>Bomberman is a classic strategy-action game where your goal is to eliminate your opponent using bombs
+                    while navigating a maze-like environment. Be careful not to get caught in your own explosions!</p>
+            </div>
+
+            <div class="info-section hidden" data-section="player1">
+                <h3>Player Controls</h3>
+                <div class="control-block">
+                    <div class="key-row"><span class="key">W</span> <span>Move Up</span></div>
+                    <div class="key-row"><span class="key">A</span> <span>Move Left</span></div>
+                    <div class="key-row"><span class="key">S</span> <span>Move Down</span></div>
+                    <div class="key-row"><span class="key">D</span> <span>Move Right</span></div>
+                    <div class="key-row"><span class="key">Shift</span> <span>Place Bomb</span></div>
+                </div>
+            </div>
+
+            <div class="info-section hidden" data-section="powerups">
+                <h3>Power-ups</h3>
+                <p>Destroy wooden crates to reveal hidden power-ups that give you an advantage!</p>
+
+                <div class="powerup-grid">
+                    <div class="powerup-item">
+                        <div class="powerup-icon bomb-icon">B</div>
+                        <div class="powerup-text">
+                            <strong>Bomb Up</strong>: Increases the number of bombs you can place simultaneously
+                        </div>
+                    </div>
+
+                    <div class="powerup-item">
+                        <div class="powerup-icon speed-icon">S</div>
+                        <div class="powerup-text">
+                            <strong>Speed Up</strong>: Increases your movement speed for 10 seconds
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section hidden" data-section="tips">
+                <h3>Strategy Tips</h3>
+                <ul>
+                    <li>Trap your opponent in corners or against walls with strategically placed bombs</li>
+                    <li>Always have an escape route planned before placing a bomb</li>
+                    <li>Destroy wooden crates early to find power-ups and gain an advantage</li>
+                    <li>Try to predict your opponent's movements to place bombs in their path</li>
+                    <li>Remember that bomb explosions can trigger other bombs in a chain reaction</li>
+                </ul>
+            </div>
+
+            <div class="page-indicator">
+                <div class="dot active" data-index="0"></div>
+                <div class="dot" data-index="1"></div>
+                <div class="dot" data-index="2"></div>
+                <div class="dot" data-index="3"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-button" id="prevBtn" disabled>← Prev</button>
+                <button class="nav-button" id="nextBtn">Next →</button>
+            </div>
+        </div>
+
+        <div id="playerList">
+            <div class="player-item">Waiting for players...</div>
+        </div>
+        <button id="readyButton">Ready</button>
+        <div id="countdown" class="countdown"></div>
+    </div>
+
+    <div id="roomFullMessage">
+        This game room is full. Please try again later.
+    </div>
+
+    <div id="stats">
+        <div class="player-stats">P1 Bombs: <span id="p1-bombs">1</span> | Speed: <span id="p1-speed">Normal</span>
+        </div>
+        <div class="player-stats">P2 Bombs: <span id="p2-bombs">1</span> | Speed: <span id="p2-speed">Normal</span>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="chatRoom">
+        <div id="chatMessages"></div>
+        <div id="chatInput">
+            <input type="text" id="messageInput" placeholder="Type your message..." maxlength="100">
+            <button id="sendMessage">Send</button>
+        </div>
+    </div>
+
+    <!-- Updated Game Over Screen with just a "Next" button -->
+    <div id="gameOverScreen">
+        <div class="result-container">
+            <h1 id="resultHeader">GAME OVER</h1>
+            <div id="winnerText">Player X Wins!</div>
+            <div id="playerTitle" class="player-title">BOMB MASTER</div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-icon">💣</div>
+                    <div class="stat-value" id="bombsPlaced">0</div>
+                    <div class="stat-label">Bombs Placed</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-value" id="powerupsCollected">0</div>
+                    <div class="stat-label">Powerups Collected</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-value" id="gameDuration">0:00</div>
+                    <div class="stat-label">Game Duration</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <!-- Single "Next" button replacing the previous two buttons -->
+                <button id="nextButton" class="game-button">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript files -->
+    <script src="boundingBox.js"></script>
+    <script src="bombermanMap.js"></script>
+    <script src="sprite.js"></script>
+    <script src="player.js"></script>
+    <script src="bomb.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
